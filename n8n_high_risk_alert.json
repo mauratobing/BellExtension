@@ -1,0 +1,149 @@
+{
+  "name": "Nightly High-Risk Account Alert (simulated data)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "n1",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "id": "n2",
+      "name": "Nightly Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:8000/risk_scores.json",
+        "options": {}
+      },
+      "id": "n3",
+      "name": "Get Risk Scores",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.risk_tier }}",
+              "rightValue": "High",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "n4",
+      "name": "Only High Risk",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2,
+      "position": [
+        520,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "YOUR_TEST_GMAIL@gmail.com",
+        "toEmail": "YOUR_TEST_GMAIL@gmail.com",
+        "subject": "=High-risk account: {{ $json.customer_name }} ({{ $json.risk_score_pct }}%)",
+        "emailFormat": "text",
+        "text": "=Account: {{ $json.customer_name }} ({{ $json.customer_id }})\nRisk: {{ $json.risk_tier }} ({{ $json.risk_score_pct }}% chance of SLA/bandwidth breach in 30 days)\n\nWhy: {{ $json.risk_explanation }}\n\nLatency margin: {{ $json.current_latency_margin_pct }}%\nBandwidth (7d avg): {{ $json.last_7d_avg_bandwidth_pct }}%\n\nSuggested action: review SLA exposure and discuss service upgrade options.",
+        "options": {}
+      },
+      "id": "n5",
+      "name": "Email Account Manager",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        780,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get Risk Scores",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nightly Schedule": {
+      "main": [
+        [
+          {
+            "node": "Get Risk Scores",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Risk Scores": {
+      "main": [
+        [
+          {
+            "node": "Only High Risk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only High Risk": {
+      "main": [
+        [
+          {
+            "node": "Email Account Manager",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
