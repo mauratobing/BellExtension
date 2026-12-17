@@ -4,6 +4,22 @@ A personal project that predicts which B2B telecom customers are likely to breac
 
 > **Disclaimer:** This project is inspired by an AI account-management prototype I worked on during an internship. It is an independent rebuild. **All customers, telemetry and results are simulated**; no real client or company data is used. It is not affiliated with, or endorsed by, any employer or company.
 
+### n8n canvas
+The n8n workflow reads the risk scores, keeps only High-risk accounts, then emails the account manager and creates a Jira ticket with five dated subtasks
+
+<img width="2050" height="648" alt="image" src="https://github.com/user-attachments/assets/8b0fa955-dd6e-4a6d-b089-d386d43c9a15" />
+
+### Alert email
+An example alert sent to the account manager, showing the customer, predicted breach risk, the main reasons and the key metrics.
+
+<img width="2272" height="752" alt="image" src="https://github.com/user-attachments/assets/87e8f58f-6919-4277-8d37-9b8e9751cba2" />
+
+### Jira: ticket with subtasks and deadlines
+Each High-risk account gets one ticket and five subtasks, each with its own due date.
+
+<img width="2288" height="1034" alt="image" src="https://github.com/user-attachments/assets/362aeb53-7dab-4b4b-ac0a-9f774235407d" />
+
+
 ## What it does
 
 1. **Simulates** 30 fictional customers, each with 60 days of latency and bandwidth telemetry.
